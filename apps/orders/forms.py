@@ -2,7 +2,11 @@ from django import forms
 
 from apps.main.forms import CarbonFormMixin, DateInput
 from apps.orders.models import Uzsakymas
+from apps.inventory.models import Dalis
 
+class UzsakymoDalisForm(forms.Form):
+    dalis = forms.ModelChoiceField(queryset=Dalis.objects.all(), widget=forms.HiddenInput)
+    kiekis = forms.IntegerField(min_value=1, initial=1, label="Kiekis")
 
 class UzsakymasForm(CarbonFormMixin, forms.ModelForm):
     class Meta:
