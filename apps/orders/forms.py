@@ -74,7 +74,8 @@ class UzsakymoDaliuForm(CarbonFormMixin, forms.Form):
                 label=f"{dalis} · {dalis.kaina} € · likutis {dalis.likutis}",
                 required=False,
                 min_value=0,
-                widget=forms.NumberInput(attrs={"placeholder": "0"}),
+                # Laukai pridedami po StyledFormMixin.__init__ – klasė nurodoma čia
+                widget=forms.NumberInput(attrs={"placeholder": "0", "class": "input"}),
             )
 
     def pasirinktos(self) -> list[tuple[Dalis, int]]:
