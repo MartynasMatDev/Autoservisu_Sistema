@@ -32,24 +32,14 @@ class LoginForm(CarbonFormMixin, AuthenticationForm):
 # --- Registracija (PA „Registruotis“, Martynas Matutis) ---------------------
 
 
-class PaskyrosTipas:
-    KLIENTAS = "klientas"
-    VADYBININKAS = "vadybininkas"
-    CHOICES = [(KLIENTAS, "Klientas"), (VADYBININKAS, "Vadybininkas")]
-
-
 PASKYRA_EGZISTUOJA = "Paskyra jau egzistuoja."
 
 
 class RegisterForm(CarbonFormMixin, UserCreationForm):
-    """Naudotojo duomenys + paskyros tipas (sekų diagrama „Registruotis“, 3–4 žingsniai)."""
+    """Naudotojo duomenys (sekų diagrama „Registruotis“). Registruojasi tik
+    klientai – paskyros tipo pasirinkimo nėra (P1): vadybininko paskyros
+    savarankiškai susikurti negalima."""
 
-    paskyros_tipas = forms.ChoiceField(
-        label="Paskyros tipas",
-        choices=PaskyrosTipas.CHOICES,
-        initial=PaskyrosTipas.KLIENTAS,
-        widget=forms.RadioSelect,
-    )
     first_name = forms.CharField(label=USER_LABELS["first_name"], max_length=150)
     last_name = forms.CharField(label=USER_LABELS["last_name"], max_length=150)
     email = forms.EmailField(label=USER_LABELS["email"])
@@ -77,8 +67,6 @@ class RegisterForm(CarbonFormMixin, UserCreationForm):
         super().__init__(*args, **kwargs)
         self.fields["password1"].label = "Slaptažodis"
         self.fields["password2"].label = "Pakartokite slaptažodį"
-        # Paskyros tipas pirmas (pasirenkamas prieš pateikiant duomenis)
-        self.order_fields(["paskyros_tipas", *self.Meta.fields])
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
@@ -116,15 +104,6 @@ class KlientoRegistracijosForm(CarbonFormMixin, _RolesForm):
     class Meta:
         model = Klientas
         fields = ("adresas",)
-
-
-class VadybininkoRegistracijosForm(CarbonFormMixin, _RolesForm):
-    privalomi = ("idarbinimo_data", "atlyginimas", "darbo_telefonas")
-
-    class Meta:
-        model = Vadybininkas
-        fields = ("idarbinimo_data", "atlyginimas", "darbo_telefonas")
-        widgets = {"idarbinimo_data": DateInput()}
 
 
 # --- Paskyra (PA „Redaguoti / Šalinti paskyrą“) – Lukas Dargevičius --------

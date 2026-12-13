@@ -29,7 +29,7 @@ Registracija, sąskaitos (sukūrimas, peržiūra, redagavimas), dalies likučių
 
 | ID | Kas padaryta |
 |---|---|
-| ✅ E9 | Registracija: paskyros tipas, el. pašto unikalumas, „paskyra jau egzistuoja“; po sėkmės – Prisijungimo langas (P46), prisijungus – Pagrindinis langas |
+| ✅ E9 | Registracija: tik klientai (P1 – vadybininko registracija pašalinta), el. pašto unikalumas, „paskyra jau egzistuoja“; po sėkmės – Prisijungimo langas (P46), prisijungus – Pagrindinis langas |
 | ✅ N2 | Pašalintas nesuprojektuotas el. pašto patvirtinimas registruojantis |
 | ✅ V4 | Formų etiketės „Prisijungimo vardas“, „Vardas“ |
 | ✅ E2 | Redaguoti galima tik neapmokėtą sąskaitą |

@@ -10,7 +10,6 @@ PASSWORD = "Sudetingas-Slaptazodis-42"
 
 def registracijos_duomenys(**overrides):
     data = {
-        "paskyros_tipas": "klientas",
         "username": "jonas",
         "first_name": "Jonas",
         "last_name": "Jonaitis",
@@ -26,10 +25,12 @@ def registracijos_duomenys(**overrides):
 class RegistracijaTests(TestCase):
     url = reverse("accounts:register")
 
-    def test_forma_su_paskyros_tipu(self):
+    def test_forma_be_paskyros_tipo(self):
+        # P1: registruojasi tik klientai – vadybininko pasirinkti negalima
         response = self.client.get(self.url)
-        self.assertContains(response, 'name="paskyros_tipas"')
-        self.assertContains(response, 'value="vadybininkas"')
+        self.assertNotContains(response, 'name="paskyros_tipas"')
+        self.assertNotContains(response, "Vadybininko duomenys")
+        self.assertNotContains(response, 'name="atlyginimas"')
         self.assertContains(response, "Kliento duomenys")
 
     def test_kliento_registracija(self):
@@ -49,30 +50,23 @@ class RegistracijaTests(TestCase):
         )
         self.assertRedirects(response, reverse("main:dashboard"))
 
-    def test_vadybininko_registracija(self):
+    def test_vadybininko_registruoti_negalima(self):
+        # Net suklastojus POST užklausą sukuriamas tik klientas
         data = registracijos_duomenys(
             paskyros_tipas="vadybininkas",
-            adresas="",
             idarbinimo_data="2025-01-15",
             atlyginimas="2000.00",
             darbo_telefonas="+37060000000",
         )
         response = self.client.post(self.url, data)
         self.assertRedirects(response, reverse("accounts:login"))
-        vadybininkas = Vadybininkas.objects.get(username="jonas")
-        self.assertEqual(vadybininkas.darbo_telefonas, "+37060000000")
-        self.assertFalse(Klientas.objects.filter(username="jonas").exists())
+        self.assertTrue(Klientas.objects.filter(username="jonas").exists())
+        self.assertFalse(Vadybininkas.objects.filter(username="jonas").exists())
 
     def test_klientui_adresas_privalomas(self):
         response = self.client.post(self.url, registracijos_duomenys(adresas=""))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Neteisingi registracijos duomenys")
-        self.assertFalse(Naudotojas.objects.filter(username="jonas").exists())
-
-    def test_vadybininkui_privalomi_darbo_duomenys(self):
-        data = registracijos_duomenys(paskyros_tipas="vadybininkas")
-        response = self.client.post(self.url, data)
-        self.assertEqual(response.status_code, 200)
         self.assertFalse(Naudotojas.objects.filter(username="jonas").exists())
 
     def test_neteisingi_duomenys(self):

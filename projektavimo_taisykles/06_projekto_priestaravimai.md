@@ -49,8 +49,10 @@ Atsakomybė: PA „Registruotis“, „Peržiūrėti sąskaitą“, „Sukurti s
 - **Kur:** sekų diagrama „Registruotis“; PA diagrama.
 - **Kaip pataisyti diagramą:** komandai nuspręsti. Rekomenduojama: pašalinti tipo pasirinkimą (registruojasi tik
   klientai), sekų diagramoje palikti aktorių „IS naudotojas“ arba sukurti aktorių „Neregistruotas naudotojas“.
-- **Kaip elgtis kode:** įgyvendinta kaip sekų diagramoje (tipo pasirinkimas yra).
-- **Būsena:** laukia komandos sprendimo.
+- **Sprendimas (2026-12-13, komanda):** registruojasi tik klientai – tipo pasirinkimas pašalintas.
+- **Kaip elgtis kode:** registracijos formoje paskyros tipo nėra, visada sukuriamas Klientas; vadybininkų
+  paskyros savarankiškai susikurti negalima.
+- **Būsena:** išspręsta kode; sekų diagramoje pašalinti žingsnį „Pasirinkti paskyros tipą“.
 
 ### P24 🟠 „Registruotis“: duomenys išsaugomi prieš patikrą
 - **Kas negerai:** žinutė *„Išsaugoti duomenis“* yra **prieš** `alt` fragmentą, tad pagal diagramą duomenys išsaugomi

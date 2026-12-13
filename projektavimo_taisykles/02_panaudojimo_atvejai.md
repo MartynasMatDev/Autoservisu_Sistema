@@ -31,7 +31,7 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
 - **Posistemė:** Vizitų ir IS naudotojo. **Aktoriai:** PA diagramoje – Vizitų naudotojas; sekų diagramoje – IS naudotojas (`06_…` P1).
 - **Eiga:**
   1. Naudotojas atidaro registracijos formą → sistema ją pateikia.
-  2. Pasirenka **paskyros tipą (vadybininkas / klientas)**.
+  2. ~~Pasirenka paskyros tipą (vadybininkas / klientas)~~ – pašalinta: registruojasi tik klientai (P1).
   3. Pateikia registracijos duomenis → sistema juos patikrina.
   4. `alt`
      - [duomenys teisingi ir el. paštas neužimtas] → išsaugo → pranešimas apie sėkmingą registraciją → grįžtama į Prisijungimo langą; prisijungus – Pagrindinis langas (P46);
