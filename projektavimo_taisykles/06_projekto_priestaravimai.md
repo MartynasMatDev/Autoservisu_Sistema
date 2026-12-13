@@ -1,6 +1,6 @@
 # 06. Projekto neatitikimai (auditas pagal MagicDraw modelį)
 
-**Šaltinis:** `projektavimo_failai/KMEM 01_Autoservisų sistema.mdzip`, analizuotas tiesiogiai iš modelio XML
+**Šaltinis:** MagicDraw serverio (Teamwork Cloud) projektas „KMEM 01_Autoservisų sistema“ (lokali .mdzip kopija), analizuotas tiesiogiai iš modelio XML
 (2026-12-12): panaudojimo atvejai, sekų diagramų žinutės ir fragmentai, analizės klasių diagramos,
 duomenų srautai, esybės, SQL schema, navigavimo planas, sistemos architektūra.
 Ankstesnė versija buvo sudaryta iš PNG paveikslėlių – kai kurie jos punktai pasirodė klaidingi
@@ -417,6 +417,8 @@ funkcija „Automobilio VIN patikrinimas išorinėje sistemoje“; esybės Pasla
 - **Kas negerai:** `projektavimo_failai/*.png` ne visada atitinka modelį (pvz. `analizes_klasiu_diagramos/prisijungti.png` –
   šabloninė „PA Prisijungti“ diagrama; analizės diagramų PNG yra tik 18 iš 27).
 - **Kaip pataisyti:** pergeneruoti visus PNG/SVG iš modelio. Programuojant remtis `.mdzip`.
+- **Būsena (2026-12-13):** `projektavimo_failai` (PNG eksportai ir `.mdzip` kopija) pašalinti iš repozitorijos;
+  šaltinis – MagicDraw serverio projektas.
 
 ---
 

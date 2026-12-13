@@ -5,7 +5,7 @@ Autoserviso valdymo sistemoje. Jame aprašyta, ką komanda suprojektavo MagicDra
 negalima išeiti už šių ribų**.
 
 Modulis: *Informacinių sistemų pagrindai* (KTU).
-Projekto modelis: `projektavimo_failai/KMEM 01_Autoservisų sistema.mdzip` (tikslus šaltinis; PNG paveikslėliai gali būti pasenę).
+Projekto modelis: MagicDraw serverio (Teamwork Cloud) projektas „KMEM 01_Autoservisų sistema“ (tikslus šaltinis; į repozitoriją neįtrauktas).
 
 ## Komanda ir atsakomybės
 

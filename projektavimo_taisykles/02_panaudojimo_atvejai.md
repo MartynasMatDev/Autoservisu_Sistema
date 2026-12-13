@@ -1,6 +1,6 @@
 # 02. Panaudojimo atvejai (PA) pagal atsakingus narius
 
-Šaltinis – MagicDraw modelis (`projektavimo_failai/KMEM 01_Autoservisų sistema.mdzip`): PA diagrama,
+Šaltinis – MagicDraw serverio (Teamwork Cloud) projektas „KMEM 01_Autoservisų sistema“: PA diagrama,
 sekų diagramos (paketas „3 Panaudojimo atvejai“), analizės klasių diagramos (paketas „5 Analizės klasių
 diagramos“), duomenų srautų diagramos (paketas „4 Duomenų srautai“).
 
