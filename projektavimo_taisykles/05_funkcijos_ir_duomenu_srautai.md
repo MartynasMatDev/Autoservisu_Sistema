@@ -43,7 +43,7 @@ Kur asmeninė ir posistemės DSD skiriasi – nurodyta.
 ### Martynas Matutis
 | Funkcija | Skaito | Rašo / siunčia |
 |---|---|---|
-| Registracija | Vizitų naudotojas: „Naudotojo duomenys“ | Naudotojas: „Naudotojo duomenys“ (Klientas / Vadybininkas – P40) |
+| Registracija | Vizitų naudotojas: „Naudotojo duomenys“ | Naudotojas: „Naudotojo duomenys“ (tik Klientas – P1) |
 | Sąskaitos peržiūra | Sąskaita: „Sąskaitos duomenys“ | Vizitų naudotojas: „Sąskaitos duomenys“ |
 | Sąskaitos sukūrimas | Vadybininkas: „Sąskaitos duomenys“ (+ Užsakymas – P32) | Sąskaita: „Sąskaitos duomenys“ |
 | Sąskaitos redagavimas | Sąskaita: „Pradiniai sąskaitos duomenys“; Vadybininkas: „Nauji sąskaitos duomenys“ | Sąskaita: „Nauji sąskaitos duomenys“; Vadybininkas: pradiniai; **Stripe**: „Sąskaitos duomenys“ |

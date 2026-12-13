@@ -14,11 +14,9 @@ from apps.accounts.forms import (
     LoginForm,
     MeistrasForm,
     PaskyrosSalinimoForm,
-    PaskyrosTipas,
     RegisterForm,
     UserForm,
     VadybininkasForm,
-    VadybininkoRegistracijosForm,
 )
 from apps.accounts.models import Meistras, Naudotojas, Tipas
 from apps.main.roles import Role, get_role, role_required
@@ -37,8 +35,8 @@ class PrisijungimoView(LoginView):
 def register(request):
     """Registracijos langas.
 
-    1. Pateikiama registracijos forma. 2. Pasirenkamas paskyros tipas
-    (vadybininkas / klientas). 3. Pateikiami duomenys, sistema juos patikrina ir
+    1. Pateikiama registracijos forma. 2. Registruojasi tik klientai – paskyros
+    tipo pasirinkimo nėra (P1). 3. Pateikiami duomenys, sistema juos patikrina ir
     išsaugo. Alternatyvos: duomenys neteisingi -> klaidos pranešimas; paskyra jau
     egzistuoja -> pranešimas apie tai. Sėkmė -> pranešimas apie sėkmingą
     registraciją ir grįžtama į Prisijungimo langą (navigavimo planas:
@@ -51,33 +49,23 @@ def register(request):
     data = request.POST or None
     form = RegisterForm(data)
     kliento_form = KlientoRegistracijosForm(data)
-    vadybininko_form = VadybininkoRegistracijosForm(data)
 
     if request.method == "POST":
-        tipas = request.POST.get("paskyros_tipas")
-        profilio_form = (
-            vadybininko_form if tipas == PaskyrosTipas.VADYBININKAS else kliento_form
-        )
         form_ok = form.is_valid()
-        profilis_ok = profilio_form.is_valid()
+        profilis_ok = kliento_form.is_valid()
         if form_ok and profilis_ok:
             with transaction.atomic():
                 # Viena DDL lentelė Naudotojas: naudotojo ir rolės duomenys
                 # saugomi kartu, rolė – typeSelector
                 user = form.save(commit=False)
-                user.tipas = profilio_form.Meta.model.TIPAS
-                for name, value in profilio_form.cleaned_data.items():
+                user.tipas = Tipas.KLIENTAS
+                for name, value in kliento_form.cleaned_data.items():
                     setattr(user, name, value)
                 user.save()
             messages.success(
                 request, "Registracija sėkminga. Prisijunkite prie savo paskyros."
             )
             return redirect("accounts:login")
-        # Nepasirinkto tipo skiltis nevaliduojama – rodoma be klaidų
-        if tipas == PaskyrosTipas.VADYBININKAS:
-            kliento_form = KlientoRegistracijosForm(initial=request.POST.dict())
-        else:
-            vadybininko_form = VadybininkoRegistracijosForm(initial=request.POST.dict())
         if form.paskyra_egzistuoja():
             messages.error(request, PASKYRA_EGZISTUOJA)
         else:
@@ -89,8 +77,6 @@ def register(request):
         {
             "form": form,
             "kliento_form": kliento_form,
-            "vadybininko_form": vadybininko_form,
-            "tipas": request.POST.get("paskyros_tipas", PaskyrosTipas.KLIENTAS),
         },
     )
 

@@ -61,7 +61,6 @@ class PrototypeScreensTests(TestCase):
         response = self.client.post(
             reverse("accounts:register"),
             {
-                "paskyros_tipas": "klientas",
                 "adresas": "Gedimino pr. 2, Vilnius",
                 "username": "naujas",
                 "first_name": "Naujas",
