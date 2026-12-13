@@ -51,6 +51,9 @@ services:
       EMAIL_USER: ${EMAIL_USER:-}
       EMAIL_PASSWORD: ${EMAIL_PASSWORD:-}
       DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-webmaster@localhost}
+      # Stripe (PA „Apmokėti sąskaitą“) – test raktai iš .env; tušti -> bandomasis režimas
+      STRIPE_PUBLIC_KEY: ${STRIPE_PUBLIC_KEY:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
     ports:
       - "${WEB_PORT:-8000}:8000"
     volumes:
@@ -59,7 +62,7 @@ services:
       db:
         condition: service_healthy
 
-  # Laikmatis (PA „Prognozuoti dalies poreikį“): kas savaitę paleidžia dalių
+  # Laikmatis (PA „Prognozuoti dalies poreikį“): kas valandą paleidžia dalių
   # poreikio prognozavimą. Migracijas daro `web`, todėl čia jos išjungtos.
   laikmatis:
     build:

@@ -34,9 +34,11 @@ class PrototypeScreensTests(TestCase):
     def test_auth_pages(self):
         self.assert_pages_ok([reverse("accounts:login"), reverse("accounts:register")])
 
-    def test_login_lists_demo_users(self):
+    def test_login_has_no_unplanned_links(self):
+        # PROTOTIPO_PAZEIDIMAI N1, N13: nėra slaptažodžio atkūrimo ir demo užuominos
         response = self.client.get(reverse("accounts:login"))
-        self.assertContains(response, "vadybininkas")
+        self.assertNotContains(response, "Pamiršote slaptažodį")
+        self.assertNotContains(response, "Demo naudotojai")
 
     def test_register_has_no_notifications_consent(self):
         response = self.client.get(reverse("accounts:register"))
@@ -69,7 +71,8 @@ class PrototypeScreensTests(TestCase):
                 "password2": "Sudetingas-Slaptazodis-42",
             },
         )
-        self.assertRedirects(response, reverse("main:dashboard"))
+        self.assertRedirects(response, reverse("accounts:login"))
+        self.login_as("naujas", "Sudetingas-Slaptazodis-42")
         self.assertEqual(self.client.get(reverse("main:dashboard")).status_code, 200)
 
     def login_as(self, username, password):

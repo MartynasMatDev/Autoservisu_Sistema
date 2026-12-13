@@ -34,7 +34,7 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
   2. Pasirenka **paskyros tipą (vadybininkas / klientas)**.
   3. Pateikia registracijos duomenis → sistema juos patikrina.
   4. `alt`
-     - [duomenys teisingi ir el. paštas neužimtas] → išsaugo → pranešimas apie sėkmingą registraciją (→ Pagrindinis langas, P46);
+     - [duomenys teisingi ir el. paštas neužimtas] → išsaugo → pranešimas apie sėkmingą registraciją → grįžtama į Prisijungimo langą; prisijungus – Pagrindinis langas (P46);
      - [duomenys neteisingi] → klaidos pranešimas;
      - [paskyra jau egzistuoja] → pranešimas, kad paskyra jau egzistuoja.
   - Diagramoje „Išsaugoti duomenis“ nubraižyta prieš `alt` – išsaugoti tik sėkmės šakoje (P24).
@@ -92,7 +92,7 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
 - **Posistemė:** Automatinių funkcijų ir kliento. **Aktoriai:** Laikmatis (inicijuoja), Vadybininkas (PA diagramoje ir
   analizės diagramoje susietas per Dalių sąrašo langą – P19).
 - **Eiga** (pataisyta pagal P6 – diagramoje fragmentai sudėti neteisingai):
-  1. Laikmatis inicijuoja dalių poreikio prognozavimą **kas savaitę**.
+  1. Laikmatis inicijuoja dalių poreikio prognozavimą **kas valandą** (pakeista 2026-12-13 Martyno sprendimu; MagicDraw sekų diagramoje dar „kas savaitę“ – atnaujinti). Per dieną saugoma viena dalies prognozė (data – `date`), vėlesni paleidimai ją atnaujina.
   2. `loop` [kiekvienai daliai] → `alt`
      - [pakanka istorinių duomenų] → surinkti dalies sunaudojimo istoriją → apskaičiuoti poreikio prognozę → išsaugoti prognozę →
        `opt` [likutis mažesnis už prognozuojamą poreikį] → sukurti pranešimą vadybininkui;
@@ -128,7 +128,8 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
 - **Analizės klasės:** Užsakymų sąrašo langas, Užsakymo kūrimo langas, Užsakymo peržiūros langas · Užsakymų valdiklis ·
   Automobilis, Paslauga, Užsakymas (+ Dalis, Vizitas – P33).
 - **Duomenų srautai:** Vadybininkas → „Užsakymo duomenys“; Automobilis, Paslauga, Dalis → Užsakymo sukūrimas → Užsakymas.
-- **Kodas:** `orders:order_create`. **Prototipas** (forma rodoma, neišsaugo).
+- **Kodas:** `orders:order_create` (`UzsakymoKurimoForm`, `UzsakymoDaliuForm`). Kaina = paslaugų kainos + dalių kaina × kiekis
+  (su PVM). Siūlomi tik vizitai be užsakymo. **Įgyvendinta.**
 
 ### Priskirti meistrą užsakymui (funkcija „Automatinis mechaniko priskyrimas užsakymui“)
 - **Posistemė:** Vadybininko. **Aktoriai:** Vadybininkas.
@@ -142,7 +143,10 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
   Užsakymų valdiklis · Meistras, Užsakymas.
 - **Duomenų srautai:** Užsakymas → „Užsakymo duomenys“; Meistras → „Meistrų užimtumo duomenys“; → Vadybininkas „Siūlomas meistras“,
   „Laisvų meistrų sąrašas“; Vadybininkas → „Pasirinktas meistras“; → Užsakymas „Priskirto meistro duomenys“.
-- **Kodas:** `orders:assign_master`. **Prototipas** (nėra automatinio parinkimo).
+- **Kodas:** `orders:assign_master`, `apps/orders/priskyrimas.py`. Laisvas – aktyvių (ne „Atliktas“) užsakymų mažiau nei
+  `max_uzsakymu_skaicius`. Mažiausiai užimtas – mažiausias balas: 50 % aktyvūs / maks., 25 % darbo valandos per 30 d.,
+  25 % uždarbis per 30 d. (valandos × įkainis), normuota tarp laisvų meistrų (komandos sprendimas). `?kitas=1` – laisvų
+  meistrų sąrašas. `Meistras.uzimtas` atnaujinamas priskiriant. **Įgyvendinta.**
 
 ### Sukurti darbuotoją
 - **Posistemė:** Vadybininko. **Aktoriai:** Vadybininkas.
@@ -151,7 +155,8 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
 - **Analizės klasės:** Darbuotojų sąrašo langas, Darbuotojo kūrimo langas, Darbuotojo peržiūros langas · Darbuotojų valdiklis ·
   Meistras (+ Naudotojas, Vadybininkas – P34).
 - **Duomenų srautai:** Vadybininkas → „Darbuotojo duomenys“ → Darbuotojo sukūrimas → Naudotojas, Meistras.
-- **Kodas:** `accounts:employee_create`. **Prototipas.**
+- **Kodas:** `accounts:employee_create`. Kuriamas **tik meistras** – vadybininkas kito vadybininko sukurti negali
+  (komandos sprendimas, P34). **Įgyvendinta.**
 
 ### Redaguoti darbuotoją
 - **Eiga:** darbuotojų sąrašas → pasirenka → redagavimo langas → keičia duomenis → `opt` [keisti pareigas] → naujos pareigos →
@@ -159,7 +164,7 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
 - **Analizės klasės:** Pagrindinis langas, Darbuotojų sąrašo langas, Darbuotojo peržiūros langas, Darbuotojo redagavimo langas ·
   Darbuotojų valdiklis (esybių diagramoje nėra – P34).
 - **Duomenų srautai:** Naudotojas, Meistras → „Pradiniai … duomenys“; Vadybininkas → „Nauji darbuotojo duomenys“ → Naudotojas, Meistras.
-- **Kodas:** `accounts:employee_edit`. **Prototipas.**
+- **Kodas:** `accounts:employee_edit`. Redaguojami tik meistrai, pareigų keisti negalima (sprendimas, P34). **Įgyvendinta.**
 
 ### Peržiūrėti darbuotoją
 - **Eiga:** darbuotojų sąrašas → `opt` [nori ieškoti] → įveda paieškos kriterijus (diagramoje „Pasirinkti darbuotoją“ – P28) →
@@ -168,7 +173,7 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
   Naudotojas, Meistras.
 - **Duomenų srautai:** Vadybininkas → „Paieškos kriterijai“, „Pasirinktas darbuotojas“; Naudotojas, Meistras → … →
   Vadybininkas „Darbuotojų sąrašas“, „Darbuotojo duomenys“.
-- **Kodas:** `accounts:employee_list`, `employee_detail`. **Iš dalies** (rodomi tik meistrai, nėra paieškos).
+- **Kodas:** `accounts:employee_list` (visi darbuotojai, paieška), `employee_detail`. **Įgyvendinta.**
 
 ---
 
