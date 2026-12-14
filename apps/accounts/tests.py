@@ -1,6 +1,7 @@
 """PA „Registruotis“ (Martynas Matutis)."""
 
-from django.test import TestCase
+from django.core.management import call_command
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from apps.accounts.models import Klientas, Naudotojas, Vadybininkas
@@ -99,3 +100,29 @@ class RegistracijaTests(TestCase):
         )
         self.client.login(username="jonas", password=PASSWORD)
         self.assertRedirects(self.client.get(self.url), reverse("main:dashboard"))
+
+
+@override_settings(ADMIN_NAUDOTOJAI=["admin"])
+class AdminPaskyraTests(TestCase):
+    """``manage.py createsuperuser`` – kūrėjų paskyra Django /admin/."""
+
+    def test_createsuperuser_sukuria_admin_paskyra(self):
+        call_command(
+            "createsuperuser",
+            interactive=False,
+            username="admin",
+            email="admin@example.com",
+            verbosity=0,
+        )
+        admin = Naudotojas.objects.get(username="admin")
+        admin.set_password("slaptas-admin-123")
+        admin.save()
+        self.assertTrue(admin.is_superuser)
+        self.assertEqual(admin.tipas, "Vadybininkas")
+        self.client.login(username="admin", password="slaptas-admin-123")
+        self.assertEqual(self.client.get("/admin/").status_code, 200)
+
+    def test_ne_sarase_i_admin_neileidziama(self):
+        Naudotojas.objects.create_superuser("kitas", password="slaptas-admin-123")
+        self.client.login(username="kitas", password="slaptas-admin-123")
+        self.assertEqual(self.client.get("/admin/").status_code, 302)

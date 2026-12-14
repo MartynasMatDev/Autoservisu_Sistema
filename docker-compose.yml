@@ -43,7 +43,7 @@ services:
       DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,0.0.0.0,[::1]"
       SEED_DEMO: "1"
       # /admin/ (kūrėjų įrankis) – leidžiama šiems naudotojams
-      DJANGO_ADMIN_NAUDOTOJAI: "vadybininkas"
+      DJANGO_ADMIN_NAUDOTOJAI: "admin,vadybininkas"
       # El. paštas (Gmail SMTP) – reikšmės iš .env; EMAIL_HOST tuščias -> laiškai į konsolę
       EMAIL_HOST: ${EMAIL_HOST:-}
       EMAIL_PORT: ${EMAIL_PORT:-587}

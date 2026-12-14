@@ -102,6 +102,16 @@ Then open http://127.0.0.1:8000/.
 `user1`, `user2` (customers), `vadybininkas`, `meistras`, `meistras2`,
 `meistras3`. In Docker dev, `vadybininkas` can also open `/admin/` (developer tool).
 
+Django admin account (`/admin/`, developer tool): usernames listed in `DJANGO_ADMIN_NAUDOTOJAI`
+(Docker dev: `admin,vadybininkas`) are allowed in. Create the `admin` account with
+
+```bash
+docker compose exec web python manage.py createsuperuser --username admin   # Docker
+uv run python manage.py createsuperuser --username admin                    # without Docker
+```
+
+The account is stored as a Vadybininkas (the DDL requires a role).
+
 ## Database
 
 The domain tables (Naudotojas, Automobilis, Vizitas, Uzsakymas, …) are **not** created by Django

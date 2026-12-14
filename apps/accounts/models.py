@@ -53,6 +53,22 @@ class NaudotojasManager(BaseUserManager):
         user.save(using=self._db)
         return user
 
+    def create_superuser(self, username, email="", password=None, **extra_fields):
+        """``manage.py createsuperuser`` – kūrėjų paskyra Django /admin/.
+
+        DDL reikalauja rolės, todėl paskyra kuriama kaip Vadybininkas (privalomi
+        laukai – numatytieji). Į /admin/ įleidžiama tik tada, kai prisijungimo
+        vardas yra ``DJANGO_ADMIN_NAUDOTOJAI`` sąraše (``Naudotojas.is_staff``).
+        """
+        extra_fields.setdefault("tipas", Tipas.VADYBININKAS)
+        extra_fields.setdefault("first_name", "Admin")
+        extra_fields.setdefault("last_name", "Admin")
+        if extra_fields["tipas"] == Tipas.VADYBININKAS:
+            extra_fields.setdefault("idarbinimo_data", dt.date.today())
+            extra_fields.setdefault("atlyginimas", 0)
+            extra_fields.setdefault("darbo_telefonas", "-")
+        return self.create_user(username, email, password, **extra_fields)
+
     def create(self, **kwargs):
         if self.tipas:
             kwargs.setdefault("tipas", self.tipas)

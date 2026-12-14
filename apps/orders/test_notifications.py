@@ -6,8 +6,9 @@ from unittest import mock
 
 from django.core import mail
 from django.test import TestCase
+from django.urls import reverse
 
-from apps.accounts.models import Klientas, Vadybininkas
+from apps.accounts.models import Klientas, Meistras, Vadybininkas
 from apps.orders import notifications
 from apps.orders.models import Uzsakymas
 from apps.vehicles.models import Automobilis, Vizitas
@@ -80,3 +81,33 @@ class InformuotiKlientaTests(TestCase):
             self.assertLogs(notifications.logger, "ERROR"),
         ):
             self.assertFalse(notifications.informuoti_klienta(self.uzsakymas))
+
+
+class UzsakymoRedagavimasSiunciaLaiskaTests(InformuotiKlientaTests):
+    """PA „Redaguoti užsakymą“: laiškas išeina automatiškai, kai būsena → „atliktas“."""
+
+    def setUp(self):
+        meistras = Meistras.objects.create_user(
+            "meist",
+            password="x",
+            kvalifikacija="Bendras remontas",
+            valandinis_ikainis=20,
+            idarbinimo_data="2022-01-01",
+        )
+        Uzsakymas.objects.filter(pk=self.uzsakymas.pk).update(meistras=meistras)
+        self.client.force_login(meistras)
+        self.url = reverse("orders:order_edit", args=[self.uzsakymas.pk])
+
+    def test_atliktas_siuncia_laiska(self):
+        self.client.post(self.url, {"busena": "atliktas", "pastaba": ""})
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("Atliktas", mail.outbox[0].body)
+
+    def test_kita_busena_laisko_nesiuncia(self):
+        self.client.post(self.url, {"busena": "laukiaDaliu", "pastaba": ""})
+        self.assertEqual(mail.outbox, [])
+
+    def test_pakartotinis_atliktas_laisko_nesiuncia(self):
+        Uzsakymas.objects.filter(pk=self.uzsakymas.pk).update(busena="atliktas")
+        self.client.post(self.url, {"busena": "atliktas", "pastaba": "x"})
+        self.assertEqual(mail.outbox, [])

@@ -5,7 +5,8 @@ Autoserviso valdymo sistemoje. Jame aprašyta, ką komanda suprojektavo MagicDra
 negalima išeiti už šių ribų**.
 
 Modulis: *Informacinių sistemų pagrindai* (KTU).
-Projekto modelis: MagicDraw serverio (Teamwork Cloud) projektas „KMEM 01_Autoservisų sistema“ (tikslus šaltinis; į repozitoriją neįtrauktas).
+Projekto modelis: MagicDraw serverio (Teamwork Cloud) projektas „KMEM 01_Autoservisų sistema“; taisyklės sutikrintos su
+jo eksportu `projektavimo_taisykles/Autoservisų sistema_Patikrinimui.mdzip` (2026-12-13). Sekų diagramos – paketas „3“.
 
 ## Komanda ir atsakomybės
 
@@ -47,7 +48,7 @@ Bendri: navigavimo planas, pagrindinis langas, `main` programėlė, nustatymai, 
    (dažniausiai – **peržiūros langas**, ne sąrašas).
 5. **Navigacija – pagal navigavimo planą** (`04_…`).
 6. **Išorinės sistemos tik ten, kur suprojektuota:** VIN (automobilio kūrimas), Stripe (sąskaitos apmokėjimas ir
-   redagavimas), El. pašto serveris (užsakymo redagavimas), Laikmatis (savaitinis prognozavimas).
+   redagavimas), El. pašto serveris (užsakymo redagavimas), Laikmatis (prognozavimas kas valandą).
 7. **Neliesk kitų narių PA**, nebent reikia, kad kodas veiktų po bendro modelio pakeitimo – tada minimaliai ir pažymėk.
 8. **Jei diagrama klaidinga ar prieštaringa** – žiūrėk `06_…`. Jei sprendimo nėra, nespręsk savavališkai: palik
    `# TODO(projektas): Pn` ir paklausk atsakingo nario.

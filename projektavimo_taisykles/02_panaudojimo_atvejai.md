@@ -1,7 +1,7 @@
 # 02. Panaudojimo atvejai (PA) pagal atsakingus narius
 
-Šaltinis – MagicDraw serverio (Teamwork Cloud) projektas „KMEM 01_Autoservisų sistema“: PA diagrama,
-sekų diagramos (paketas „3 Panaudojimo atvejai“), analizės klasių diagramos (paketas „5 Analizės klasių
+Šaltinis – MagicDraw modelis (`Autoservisų sistema_Patikrinimui.mdzip`, 2026-12-13): PA diagrama,
+sekų diagramos (paketas „3 Panaudojimo atvejai“; paketo „5“ kopijos pasenusios – P61), analizės klasių diagramos (paketas „5 Analizės klasių
 diagramos“), duomenų srautų diagramos (paketas „4 Duomenų srautai“).
 
 **Kaip naudotis programuojant.** Kiekvienas PA turi:
@@ -31,19 +31,18 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
 - **Posistemė:** Vizitų ir IS naudotojo. **Aktoriai:** PA diagramoje – Vizitų naudotojas; sekų diagramoje – IS naudotojas (`06_…` P1).
 - **Eiga:**
   1. Naudotojas atidaro registracijos formą → sistema ją pateikia.
-  2. ~~Pasirenka paskyros tipą (vadybininkas / klientas)~~ – pašalinta: registruojasi tik klientai (P1).
-  3. Pateikia registracijos duomenis → sistema juos patikrina.
-  4. `alt`
-     - [duomenys teisingi ir el. paštas neužimtas] → išsaugo → pranešimas apie sėkmingą registraciją → grįžtama į Prisijungimo langą; prisijungus – Pagrindinis langas (P46);
+  2. Pateikia registracijos duomenis → sistema juos patikrina.
+  3. `alt` (registruojasi tik klientai – paskyros tipo nėra, P1)
+     - [duomenys teisingi ir el. paštas neužimtas] → išsaugo → pranešimas apie sėkmingą registraciją → **Prisijungimo langas**;
+       prisijungus – Pagrindinis langas (komandos sprendimas; diagramoje dar „Pateikti pagrindinį langą“ – P46);
      - [duomenys neteisingi] → klaidos pranešimas;
      - [paskyra jau egzistuoja] → pranešimas, kad paskyra jau egzistuoja.
-  - Diagramoje „Išsaugoti duomenis“ nubraižyta prieš `alt` – išsaugoti tik sėkmės šakoje (P24).
-- **Analizės klasės:** Registracijos langas, Pagrindinis langas · Registracijos valdiklis · Naudotojas.
+- **Analizės klasės:** Registracijos langas, Pagrindinis langas (pagal sprendimą – Prisijungimo langas, P46) · Registracijos valdiklis · Naudotojas.
 - **Duomenų srautai:** Vizitų naudotojas → „Naudotojo duomenys“ → Registracija → Naudotojas.
 - **Kodas:** `accounts:register` (`apps/accounts/views.py::register`, `forms.py::RegisterForm`). **Įgyvendinta.**
 
 ### Peržiūrėti sąskaitą
-- **Posistemė:** Vizitų ir IS naudotojo. **Aktoriai:** Vizitų naudotojas (Klientas, Vadybininkas); sekų diagramoje tik Vadybininkas (P2).
+- **Posistemė:** Vizitų ir IS naudotojo. **Aktoriai:** Vizitų naudotojas (Klientas, Vadybininkas).
 - **Eiga:**
   1. Atidaro sąskaitų sąrašą → sistema grąžina sąrašą.
   2. `opt` [nori filtruoti]: įveda paieškos kriterijus → sistema pateikia atfiltruotą sąrašą.
@@ -67,7 +66,7 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
 
 ### Redaguoti sąskaitą
 - **Posistemė:** Vadybininko. **Aktoriai:** Vadybininkas, Stripe.
-- **Eiga** (pataisyta pagal P3, P49):
+- **Eiga** (diagramoje „Pateikti pakeistus duomenis“ nubraižyta gale, už `alt` – P49):
   1. Atidaro sąskaitų sąrašą → pasirenka sąskaitą.
   2. `alt`
      - [neapmokėta] → redagavimo forma → pateikia pakeistus duomenis → sistema patikrina →
@@ -78,6 +77,7 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
 - **Duomenų srautai:** Sąskaita → „Pradiniai sąskaitos duomenys“ → Sąskaitos redagavimas → Vadybininkas;
   Vadybininkas → „Nauji sąskaitos duomenys“ → Sąskaitos redagavimas → Sąskaita; Sąskaitos redagavimas → „Sąskaitos duomenys“ → Stripe.
 - **Kodas:** `billing:invoice_edit`, `apps/billing/stripe_client.py::atnaujinti_saskaita`. Būsenos keisti negalima. **Įgyvendinta.**
+  Stripe atnaujinamas tik jei sąskaitai jau yra Stripe mokėjimas – po P17 sprendimo to praktiškai nebūna (P69).
 
 ### Peržiūrėti dalies likutį
 - **Posistemė:** Darbuotojo. **Aktoriai:** Darbuotojas (Vadybininkas, Meistras).
@@ -91,18 +91,19 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
 ### Prognozuoti dalies poreikį
 - **Posistemė:** Automatinių funkcijų ir kliento. **Aktoriai:** Laikmatis (inicijuoja), Vadybininkas (PA diagramoje ir
   analizės diagramoje susietas per Dalių sąrašo langą – P19).
-- **Eiga** (pataisyta pagal P6 – diagramoje fragmentai sudėti neteisingai):
-  1. Laikmatis inicijuoja dalių poreikio prognozavimą **kas valandą** (pakeista 2026-12-13 Martyno sprendimu; MagicDraw sekų diagramoje dar „kas savaitę“ – atnaujinti). Per dieną saugoma viena dalies prognozė (data – `date`), vėlesni paleidimai ją atnaujina.
+- **Eiga:**
+  1. Laikmatis inicijuoja dalių poreikio prognozavimą **kas valandą**. Per dieną saugoma viena dalies prognozė
+     (`DaliesPrognoze.data` – `date`), vėlesni tos dienos paleidimai ją atnaujina.
   2. `loop` [kiekvienai daliai] → `alt`
-     - [pakanka istorinių duomenų] → surinkti dalies sunaudojimo istoriją → apskaičiuoti poreikio prognozę → išsaugoti prognozę →
+     - [pakanka duomenų] → surinkti dalies sunaudojimo istoriją → apskaičiuoti poreikio prognozę → išsaugoti prognozę →
        `opt` [likutis mažesnis už prognozuojamą poreikį] → sukurti pranešimą vadybininkui;
-     - [nepakanka istorinių duomenų] → pažymėti, kad prognozei trūksta duomenų.
+     - [nepakanka duomenų] → pažymėti, kad prognozei trūksta duomenų.
 - **Analizės klasės:** Laikmačio sąsaja, Dalių sąrašo langas · Prognozavimo valdiklis · Dalis, Užsakymas, Dalies prognozė.
 - **Duomenų srautai:** Laikmatis → „Paleidimo signalas“; Dalis → „Dalies likučio duomenys“; Užsakymas → „Užsakymų istorija“;
   → Dalis „Prognozuojamas kiekis“; → Dalies prognozė „Dalies poreikio prognozė“.
 - **Kodas:** `apps/inventory/prognozavimas.py` (eiga), `apps/inventory/prognozes_modeliai.py` (algoritmas),
   `manage.py prognozuoti_dalis --laikmatis` (Laikmatis, compose servisas `laikmatis`). Vadybininkas Dalių sąrašo lange
-  mato prognozes ir pranešimus; rankinio paleidimo UI nėra (P19). **Įgyvendinta.**
+  mato pranešimą, Dalies peržiūros lange – dalies prognozės detales; rankinio paleidimo UI nėra (P19). **Įgyvendinta.**
 
 ---
 
@@ -114,22 +115,23 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
   [neteisingi] → klaidos pranešimas.
 - **Analizės klasės:** Prisijungimo langas, Pagrindinis langas · Prisijungimo valdiklis · Naudotojas.
   (Diagrama „PA Prisijungti“ – kurso šablono likutis, ignoruoti – P9.)
-- **Duomenų srautai:** IS naudotojas → „Prisijungimo duomenys“ → Prisijungimas ↔ Naudotojas; → „Prisijungimo rezultatas“.
+- **Duomenų srautai:** IS naudotojas → „Prisijungimo duomenys“ → Prisijungimas ↔ Naudotojas (DSD kryptis klaidinga – P73).
 - **Kodas:** `accounts:login` (Django `LoginView`). **Veikia.**
 
 ### Sukurti užsakymą
 - **Posistemė:** Vadybininko. **Aktoriai:** Vadybininkas.
 - **Eiga:**
   1. Atidaro užsakymo kūrimo langą.
-  2. Pasirenka automobilį (**kode – vizitą**, P4) ir užsakymo paslaugas (bent viena).
+  2. Pasirenka **vizitą** (automobilis – per vizitą, P4) ir paslaugas (bent viena).
   3. `opt` [reikalingos dalys] → pasirenka dalis (ir kiekį – `UzsakymoDalis`, P5).
   4. Patvirtina → sistema tikrina → `alt` [teisingi] → apskaičiuoja kainą → išsaugo → užsakymo peržiūros langas; [neteisingi] → klaida.
   - Naujo užsakymo būsena „Naujas“ (nustato sistema).
 - **Analizės klasės:** Užsakymų sąrašo langas, Užsakymo kūrimo langas, Užsakymo peržiūros langas · Užsakymų valdiklis ·
-  Automobilis, Paslauga, Užsakymas (+ Dalis, Vizitas – P33).
-- **Duomenų srautai:** Vadybininkas → „Užsakymo duomenys“; Automobilis, Paslauga, Dalis → Užsakymo sukūrimas → Užsakymas.
+  Vizitas, Paslauga, Dalis, Užsakymas.
+- **Duomenų srautai:** Vadybininkas → „Užsakymo duomenys“ → Užsakymo sukūrimas → Užsakymas (skaitymo srautų iš Vizito,
+  Paslaugos, Dalies DSD nėra – P72).
 - **Kodas:** `orders:order_create` (`UzsakymoKurimoForm`, `UzsakymoDaliuForm`). Kaina = paslaugų kainos + dalių kaina × kiekis
-  (su PVM). Siūlomi tik vizitai be užsakymo. **Įgyvendinta.**
+  (su PVM). Siūlomi tik vizitai be užsakymo. **Įgyvendinta.** Kode dar mažinamas dalies likutis – nesuprojektuota (P70).
 
 ### Priskirti meistrą užsakymui (funkcija „Automatinis mechaniko priskyrimas užsakymui“)
 - **Posistemė:** Vadybininko. **Aktoriai:** Vadybininkas.
@@ -137,12 +139,13 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
   1. Užsakymų sąrašas → pasirenka užsakymą → užsakymo peržiūros langas → „Priskirti meistrą“.
   2. Sistema ieško laisvų meistrų → `alt`
      - [rastas] → parenka **mažiausiai užimtą** meistrą → pateikia siūlomą meistrą →
-       `opt` [nori kito] → laisvų meistrų sąrašas → pasirenka → patvirtina → išsaugo → užsakymo peržiūros langas;
+       `opt` [nori kito] → laisvų meistrų sąrašas → pasirenka → išsaugo pasirinkimą → pateikia pasirinktą meistrą;
+       → patvirtina priskyrimą → išsaugo → užsakymo peržiūros langas;
      - [else] → pranešimas apie laisvų meistrų nebuvimą.
 - **Analizės klasės:** Pagrindinis langas, Užsakymų sąrašo langas, Užsakymo peržiūros langas, Laisvų meistrų sąrašo langas ·
   Užsakymų valdiklis · Meistras, Užsakymas.
-- **Duomenų srautai:** Užsakymas → „Užsakymo duomenys“; Meistras → „Meistrų užimtumo duomenys“; → Vadybininkas „Siūlomas meistras“,
-  „Laisvų meistrų sąrašas“; Vadybininkas → „Pasirinktas meistras“; → Užsakymas „Priskirto meistro duomenys“.
+- **Duomenų srautai:** Meistras → „Meistrų užimtumo duomenys“ → Automatinis mechaniko priskyrimas → Vadybininkas „Siūlomas
+  meistras“; Vadybininkas → „Pasirinktas meistras“; → Užsakymas „Pasirinktas meistras“.
 - **Kodas:** `orders:assign_master`, `apps/orders/priskyrimas.py`. Laisvas – aktyvių (ne „Atliktas“) užsakymų mažiau nei
   `max_uzsakymu_skaicius`. Mažiausiai užimtas – mažiausias balas: 50 % aktyvūs / maks., 25 % darbo valandos per 30 d.,
   25 % uždarbis per 30 d. (valandos × įkainis), normuota tarp laisvų meistrų (komandos sprendimas). `?kitas=1` – laisvų
@@ -150,29 +153,28 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
 
 ### Sukurti darbuotoją
 - **Posistemė:** Vadybininko. **Aktoriai:** Vadybininkas.
-- **Eiga:** atidaro kūrimo langą → įveda darbuotojo duomenis → `opt` [kuriamas meistras] → nurodo kvalifikaciją →
-  patvirtina → tikrina → `alt` [teisingi] → išsaugo → darbuotojo peržiūros langas; [neteisingi] → klaida.
+- **Eiga:** atidaro kūrimo langą → įveda darbuotojo duomenis → tikrina → `alt` [teisingi] → išsaugo → darbuotojo peržiūros
+  langas; [neteisingi] → klaida.
 - **Analizės klasės:** Darbuotojų sąrašo langas, Darbuotojo kūrimo langas, Darbuotojo peržiūros langas · Darbuotojų valdiklis ·
-  Meistras (+ Naudotojas, Vadybininkas – P34).
-- **Duomenų srautai:** Vadybininkas → „Darbuotojo duomenys“ → Darbuotojo sukūrimas → Naudotojas, Meistras.
+  Naudotojas, Vadybininkas, Meistras.
+- **Duomenų srautai:** Vadybininkas → „Darbuotojo duomenys“ → Darbuotojo sukūrimas → Naudotojas.
 - **Kodas:** `accounts:employee_create`. Kuriamas **tik meistras** – vadybininkas kito vadybininko sukurti negali
   (komandos sprendimas, P34). **Įgyvendinta.**
 
 ### Redaguoti darbuotoją
-- **Eiga:** darbuotojų sąrašas → pasirenka → redagavimo langas → keičia duomenis → `opt` [keisti pareigas] → naujos pareigos →
-  patvirtina → tikrina → `alt` [teisingi] → išsaugo → darbuotojo peržiūros langas; [neteisingi] → klaida.
+- **Eiga:** darbuotojų sąrašas → pasirenka → redagavimo langas → įveda naujus duomenis → patvirtina → tikrina →
+  `alt` [teisingi] → išsaugo → darbuotojo peržiūros langas; [neteisingi] → klaida.
 - **Analizės klasės:** Pagrindinis langas, Darbuotojų sąrašo langas, Darbuotojo peržiūros langas, Darbuotojo redagavimo langas ·
-  Darbuotojų valdiklis (esybių diagramoje nėra – P34).
-- **Duomenų srautai:** Naudotojas, Meistras → „Pradiniai … duomenys“; Vadybininkas → „Nauji darbuotojo duomenys“ → Naudotojas, Meistras.
+  Darbuotojų valdiklis · Naudotojas, Vadybininkas, Meistras.
+- **Duomenų srautai:** Naudotojas → „Pradiniai darbuotojo duomenys“; Vadybininkas → „Nauji darbuotojo duomenys“ → Naudotojas.
 - **Kodas:** `accounts:employee_edit`. Redaguojami tik meistrai, pareigų keisti negalima (sprendimas, P34). **Įgyvendinta.**
 
 ### Peržiūrėti darbuotoją
-- **Eiga:** darbuotojų sąrašas → `opt` [nori ieškoti] → įveda paieškos kriterijus (diagramoje „Pasirinkti darbuotoją“ – P28) →
+- **Eiga:** darbuotojų sąrašas → `opt` [nori ieškoti] → įveda paieškos kriterijus →
   atrinktų sąrašas → pasirenka → gauna duomenis → `alt` [rasti] → darbuotojo duomenys; [nerasti] → klaida.
 - **Analizės klasės:** Pagrindinis langas, Darbuotojų sąrašo langas, Darbuotojo peržiūros langas · Darbuotojų valdiklis ·
   Naudotojas, Meistras.
-- **Duomenų srautai:** Vadybininkas → „Paieškos kriterijai“, „Pasirinktas darbuotojas“; Naudotojas, Meistras → … →
-  Vadybininkas „Darbuotojų sąrašas“, „Darbuotojo duomenys“.
+- **Duomenų srautai:** Naudotojas → „Darbuotojo duomenys“ → Darbuotojo duomenų peržiūra → Vadybininkas.
 - **Kodas:** `accounts:employee_list` (visi darbuotojai, paieška), `employee_detail`. **Įgyvendinta.**
 
 ---
@@ -181,11 +183,11 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
 
 ### Redaguoti paskyrą
 - **Aktoriai:** Vizitų naudotojas (Klientas, Vadybininkas).
-- **Eiga:** atidaro paskyros redagavimo langą → redaguoja → tikrina → `alt` [teisingi] → išsaugo → redaguotos paskyros
+- **Eiga:** atidaro paskyros redagavimo langą → įveda naujus duomenis → tikrina → `alt` [teisingi] → išsaugo → paskyros
   peržiūros langas; [neteisingi] → klaida.
 - **Analizės klasės:** Naudotojo peržiūros langas, Naudotojo redagavimo langas · Naudotojų valdiklis · Naudotojas.
 - **Duomenų srautai:** Naudotojas ↔ Paskyros redagavimas (pradiniai / nauji paskyros duomenys) ↔ Vizitų naudotojas.
-- **Kodas:** `accounts:profile_edit`. **Prototipas.**
+- **Kodas:** `accounts:profile_edit` (tik Klientas, Vadybininkas). **Įgyvendinta.**
 
 ### Šalinti paskyrą
 - **Aktoriai:** Vizitų naudotojas.
@@ -193,15 +195,17 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
   pranešimas apie sėkmę; [neteisingas] → klaida.
 - **Analizės klasės:** Naudotojo peržiūros langas, Naudotojo šalinimo langas · Naudotojų valdiklis · Naudotojas.
 - **Duomenų srautai:** Vizitų naudotojas → „Paskyros duomenys“ → Paskyros šalinimas → Naudotojas.
-- **Kodas:** `accounts:profile_delete`. **Prototipas** (nėra slaptažodžio).
+- **Kodas:** `accounts:profile_delete` (slaptažodžio patikra). **Įgyvendinta.** Jei su paskyra susiję užsakymai / sąskaitos –
+  pašalinti negalima, pranešimas (diagramoje šakos nėra – P64).
 
 ### Sukurti vizitą
 - **Aktoriai:** Vizitų naudotojas.
 - **Eiga:** atidaro vizito kūrimo langą → įveda duomenis → tikrina → `alt` [laikas laisvas] → išsaugo → naujo vizito peržiūros langas;
-  [laikas užimtas] → klaida. (Trūksta šakos neteisingiems duomenims – P27.) Būsena „Suplanuotas“.
+  [laikas užimtas] → klaida. (Trūksta šakos neteisingiems duomenims – P27.) Būsena „suplanuotas“.
+  „Laikas užimtas“ – kode prielaida: tą pačią datą ir laiką yra kitas neatšauktas vizitas (P65).
 - **Analizės klasės:** Vizitų sąrašo langas, Vizito sukūrimo langas, Vizito peržiūros langas · Vizitų valdiklis · Vizitas (+ Automobilis, P55).
 - **Duomenų srautai:** Vizitų naudotojas → „Vizito duomenys“ → Vizito sukūrimas → Vizitas.
-- **Kodas:** `vehicles:visit_create`. **Prototipas.**
+- **Kodas:** `vehicles:visit_create`. **Įgyvendinta.**
 
 ### Peržiūrėti vizitą
 - **Eiga:** vizitų sąrašo langas → vizito peržiūros langas. Klientas mato tik savo vizitus.
@@ -209,21 +213,22 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
 - **Kodas:** `vehicles:visit_list`, `visit_detail`. **Veikia.**
 
 ### Redaguoti vizitą
-- **Eiga:** vizito redagavimo langas → redaguoja → tikrina → `alt` [laikas laisvas] → išsaugo → redaguoto vizito peržiūros langas;
-  [laikas užimtas] → klaida.
+- **Eiga:** vizito redagavimo langas → įveda naujus duomenis → tikrina → `alt` [laikas laisvas] → išsaugo → vizito peržiūros
+  langas; [laikas užimtas] → klaida. Klientas gali pakeisti būseną tik į „atsauktas“ (komandos sprendimas, P66).
 - **Analizės klasės:** Vizito peržiūros langas, Vizito redagavimo langas · Vizitų valdiklis · Vizitas.
 - **Duomenų srautai:** Vizitas ↔ Vizito redagavimas (pradiniai / nauji vizito duomenys) ↔ Vizitų naudotojas.
-- **Kodas:** `vehicles:visit_edit`. **Prototipas.**
+- **Kodas:** `vehicles:visit_edit`. **Įgyvendinta.**
 
 ### Apmokėti sąskaitą
 - **Posistemė:** Automatinių funkcijų ir kliento. **Aktoriai:** Klientas, Stripe.
 - **Eiga:** atidaro sąskaitos langą → įveda mokėjimo duomenis → sistema siunčia lėšų nurašymo užklausą į Stripe →
-  `alt` [sėkmingas] → Stripe patvirtina → būsena „Apmokėta“ (+ Mokėjimas, `apmokejimoData` – P26) → patvirtinimas klientui;
+  `alt` [sėkmingas] → Stripe patvirtina → būsena „Apmokėta“ → apmokėjimo data → mokėjimo įrašas → patvirtinimas klientui;
   [atmestas] → Stripe klaida → klaidos pranešimas.
 - **Analizės klasės:** Sąskaitų sąrašo langas, Sąskaitos peržiūros langas, Sąskaitos apmokėjimo langas · Sąskaitos valdiklis ·
-  Sąskaita, Mokėjimas (+ Stripe sąsaja, P31).
+  Sąskaita, Mokėjimas · Stripe sąsaja → Stripe.
 - **Duomenų srautai:** Klientas → „Apmokėjimo duomenys“ → Sąskaitos apmokėjimas → Sąskaita, Mokėjimas, Stripe.
-- **Kodas:** `billing:invoice_pay`; Stripe – `apps/billing/stripe_client.py::nurasyti_lesas` (tuščia, Luko). **Prototipas.**
+- **Kodas:** `billing:invoice_pay` (kortelė – Stripe Elements sistemos lange), `apps/billing/stripe_client.py::nurasyti_lesas`,
+  `patikrinti_mokejima`. **Įgyvendinta.**
 
 ---
 
@@ -238,11 +243,13 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
 
 ### Sukurti automobilį
 - **Aktoriai:** Vizitų naudotojas, VIN išorinė sistema.
-- **Eiga:** atidaro kūrimo langą → įveda VIN → sistema siunčia VIN tikrinimui → `alt` [VIN teisingas] → VIN sistema grąžina
-  duomenis → išsaugo → automobilio peržiūros langas; [neteisingas] → klaida, **neišsaugoma**.
+- **Eiga:** atidaro kūrimo langą → `opt` [įveda vadybininkas] → įveda klientą → sistema patikrina → [yra] priskiria / [nėra] klaida →
+  įveda VIN → sistema siunčia VIN tikrinimui → `alt` [VIN teisingas] → VIN sistema grąžina duomenis → išsaugo → automobilio
+  peržiūros langas; [neteisingas] → klaida, **neišsaugoma**.
 - **Analizės klasės:** Automobilių sąrašo langas, Automobilio sukūrimo langas, Automobilio peržiūros langas · Automobilių
   valdiklis · Automobilis · **VIN išorinės sistemos sąsaja** → VIN išorinė sistema.
-- **Duomenų srautai:** Vizitų naudotojas → „Automobilio duomenys“, „VIN“ → Automobilio sukūrimas ↔ VIN išorinė sistema → Automobilis.
+- **Duomenų srautai:** Vizitų naudotojas → „VIN“ → Automobilio sukūrimas → „VIN“ → VIN išorinė sistema → „Automobilio duomenys“ →
+  Automobilio sukūrimas → Automobilis.
 - **Kodas:** `vehicles:car_create`, VIN sąsaja `apps/vehicles/vin_client.py` (NHTSA vPIC). **Įgyvendinta.** Įvedama: VIN,
   valstybinis Nr. (privalomi), kiti laukai – neįvedus pildomi iš VIN sistemos (P7); vadybininkas pasirenka klientą (P20).
 
@@ -263,8 +270,8 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
 ### Funkcija „El. laiškų siuntimas kliento informavimui“
 - Atskiro PA nėra – tai „Redaguoti užsakymą“ (Gustas) dalis (P21, P39). DSD: Užsakymas → El. laiškų siuntimas →
   „Pranešimo laiškas“ → El. pašto serveris.
-- **Kodas:** `apps/orders/notifications.py::informuoti_klienta(uzsakymas)` – **įgyvendinta**; kviečia „Redaguoti užsakymą“
-  (`orders:order_edit`, Gustas) po sėkmingo išsaugojimo (P25).
+- **Kodas:** `apps/orders/notifications.py::informuoti_klienta(uzsakymas)` – kviečia „Redaguoti užsakymą“
+  (`orders:order_edit`, Gustas) po sėkmingo išsaugojimo, **kai būsena pakeista į „atliktas“**.
 
 ---
 
@@ -272,18 +279,18 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
 
 ### Sukurti paslaugą
 - **Eiga:** paslaugos kūrimo langas → įveda duomenis → tikrina → `alt` [teisingi] → išsaugo → naujos paslaugos peržiūros langas; [neteisingi] → klaida.
-- **Analizės klasės:** Paslaugų sąrašo langas, Paslaugos kūrimo langas, Paslaugos peržiūros langas · Paslaugų valdiklis · Paslauga.
+- **Analizės klasės:** Paslaugos sąrašo langas, Paslaugos kūrimo langas, Paslaugos peržiūros langas · Paslaugos valdiklis · Paslauga.
 - **Duomenų srautai:** Vadybininkas → „Paslaugos duomenys“ → Paslaugos sukūrimas → Paslauga.
-- **Kodas:** `services:service_create`. **Prototipas.**
+- **Kodas:** `services:service_create`. **Įgyvendinta**, bet po sukūrimo rodomas sąrašas, ne peržiūros langas (`PROTOTIPO_…` E16).
 
 ### Redaguoti paslaugą
 - **Eiga:** paslaugos redagavimo langas → redaguoja → tikrina → `alt` [teisingi] → išsaugo → redaguotos paslaugos peržiūros langas; [neteisingi] → klaida.
-- **Analizės klasės:** Paslaugos peržiūros langas, Paslaugos redagavimo langas · Paslaugų valdiklis · Paslauga.
-- **Kodas:** `services:service_edit`. **Prototipas.**
+- **Analizės klasės:** Paslaugos peržiūros langas, Paslaugos redagavimo langas · Paslaugos valdiklis · Paslauga.
+- **Kodas:** `services:service_edit`. **Įgyvendinta.**
 
 ### Peržiūrėti paslaugą
 - **Eiga:** paslaugų sąrašo langas → paslaugos peržiūros langas.
-- **Analizės klasės:** Pagrindinis langas, Paslaugų sąrašo langas, Paslaugos peržiūros langas · Paslaugų valdiklis · Paslauga.
+- **Analizės klasės:** Pagrindinis langas, Paslaugos sąrašo langas, Paslaugos peržiūros langas · Paslaugos valdiklis · Paslauga.
 - **Kodas:** `services:service_list`, `service_detail`. **Veikia.**
 
 ### Peržiūrėti užsakymą
@@ -295,12 +302,12 @@ Bendra taisyklė visiems kūrimo / redagavimo PA: sistema patikrina duomenis; je
 
 ### Redaguoti užsakymą
 - **Aktoriai:** Darbuotojas, El. pašto serveris.
-- **Eiga:** redagavimo langas → redaguoja → tikrina → `alt` [teisingi] → išsaugo → **siunčia el. laišką klientui** (tvarka – P25) →
-  redaguoto užsakymo peržiūros langas; [neteisingi] → klaida.
+- **Eiga:** redagavimo langas → redaguoja → tikrina → `alt` [teisingi] → išsaugo → `opt` [būsena pakeista į „atliktas“] →
+  **siunčia el. laišką klientui** → redaguoto užsakymo peržiūros langas; [neteisingi] → klaida.
 - **Analizės klasės:** Užsakymo peržiūros langas, Užsakymo redagavimo langas · Užsakymų valdiklis · Užsakymas, Automobilis,
   Dalis, Paslauga · **El. pašto sąsaja** → El. pašto serveris.
 - **Duomenų srautai:** Užsakymas ↔ Užsakymo redagavimas (pradiniai / nauji) ↔ Darbuotojas; → „Pranešimo laiškas“ → El. pašto serveris.
-- **Kodas:** `orders:order_edit`. **Prototipas.**
+- **Kodas:** `orders:order_edit`. Pakeitus būseną į „atliktas“ – laiškas klientui; dalių pridėjimas mažina likutį – nesuprojektuota (P70).
 
 ### Funkcija „Automobilio VIN patikrinimas išorinėje sistemoje“
 - Atskiro PA nėra – tai „Sukurti automobilį“ (Viltė) dalis (P21). Analizės klasė „VIN išorinės sistemos sąsaja“.

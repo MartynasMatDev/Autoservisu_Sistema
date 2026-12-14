@@ -9,7 +9,7 @@ from django.views.decorators.http import require_POST
 
 from apps.inventory.models import Dalis
 from apps.main.roles import Role, get_role, role_required
-from apps.orders import priskyrimas
+from apps.orders import notifications, priskyrimas
 from apps.orders.forms import (
     MeistroUzsakymasForm,
     UzsakymasForm,
@@ -209,6 +209,7 @@ def order_edit(request, pk):
         else MeistroUzsakymasForm
     )
     if request.method == "POST":
+        buvusi_busena = order.busena
         form = form_class(request.POST, instance=order)
         parts, parts_error = _read_parts(request)
         if form.is_valid() and not parts_error:
@@ -223,6 +224,12 @@ def order_edit(request, pk):
                 messages.error(request, str(e))
             else:
                 messages.success(request, "Užsakymas sėkmingai atnaujintas.")
+                # El. pašto sąsaja: užsakymui tapus „atliktas“ – laiškas klientui.
+                if (
+                    order.busena == Uzsakymas.Busena.ATLIKTAS
+                    and buvusi_busena != Uzsakymas.Busena.ATLIKTAS
+                ):
+                    notifications.informuoti_klienta(order)
                 return redirect("orders:order_detail", pk=order.pk)
         else:
             messages.error(request, "Užsakymas neišsaugotas - ištaisykite klaidas.")

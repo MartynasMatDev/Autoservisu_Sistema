@@ -116,9 +116,7 @@
     <div class="app-page-header__actions">
       {% if is_vadybininkas %}
         <a href="{% url 'orders:assign_master' order.pk %}" class="btn btn-tertiary">Priskirti meistrą</a>
-        {% if order.saskaita %}
-          <a href="{% url 'billing:invoice_detail' order.saskaita.pk %}" class="btn btn-secondary">Sąskaita {{ order.saskaita }}</a>
-        {% else %}
+        {% if not order.saskaita %}
           <a href="{% url 'billing:invoice_create' %}?uzsakymas={{ order.pk }}" class="btn btn-secondary">Išrašyti sąskaitą</a>
         {% endif %}
       {% endif %}
@@ -137,7 +135,7 @@
           {% include "partials/field.html" with label="Meistras" value=order.meistras %}
           {% include "partials/field.html" with label="Vadybininkas" value=order.vadybininkas %}
           {% if order.vizitas and is_vadybininkas %}
-            <div class="app-field"><dt class="app-field__label">Vizitas</dt><dd class="app-field__value"><a href="{% url 'vehicles:visit_detail' order.vizitas.pk %}" class="link">{{ order.vizitas }}</a></dd></div>
+            <div class="app-field"><dt class="app-field__label">Vizitas</dt><dd class="app-field__value">{{ order.vizitas }}</dd></div>
           {% endif %}
           {% include "partials/field.html" with label="Pastaba" value=order.pastaba wide=True %}
         </dl>
@@ -252,10 +250,6 @@
               }, 300);
             });
           </script>
-        {% if is_meistras %}
-          <!-- full implementation goes here: e-mail client that the order is done (El. pašto sąsaja) -->
-          <button type="button" class="btn btn-secondary" data-not-implemented="Kliento informavimas el. paštu">Informuoti klientą</button>
-        {% endif %}
       </div>
     </div>
   </div>

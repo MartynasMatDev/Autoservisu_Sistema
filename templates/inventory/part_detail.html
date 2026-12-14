@@ -29,4 +29,44 @@
       {% endif %}
     </div>
   </div>
+
+  {% if is_vadybininkas %}
+    {# PA „Prognozuoti dalies poreikį“ – paskutinė Laikmačio prognozė #}
+    <div class="app-panel">
+      <h2 class="app-panel__title">Poreikio prognozė</h2>
+      {% if prognoze %}
+        <dl class="app-fields app-fields--3">
+          <div class="app-field">
+            <dt class="app-field__label">Prognozė (4 sav.)</dt>
+            <dd class="app-field__value">{{ prognoze.prognoze.kiekis }} vnt.</dd>
+          </div>
+          <div class="app-field">
+            <dt class="app-field__label">Patikimumas</dt>
+            <dd class="app-field__value">{% if prognoze.skaiciavimas %}{% widthratio prognoze.prognoze.patikimumas 1 100 %} %{% else %}—{% endif %}</dd>
+          </div>
+          {% include "partials/field.html" with label="Prognozės data" value=prognoze.prognoze.data|date:"Y-m-d" %}
+          <div class="app-field app-field--wide">
+            <dt class="app-field__label">Sunaudojimas (12 sav.)</dt>
+            <dd class="app-field__value app-mono">{{ prognoze.savaites|join:" " }}</dd>
+          </div>
+          {% if prognoze.skaiciavimas %}
+            <div class="app-field">
+              <dt class="app-field__label">Poreikio klasė</dt>
+              <dd class="app-field__value">{{ prognoze.skaiciavimas.klase }} <span class="app-text-secondary">(ADI {{ prognoze.skaiciavimas.adi|floatformat:2 }}, CV² {{ prognoze.skaiciavimas.cv2|floatformat:2 }})</span></dd>
+            </div>
+            <div class="app-field app-field--wide">
+              <dt class="app-field__label">Modeliai (svoris)</dt>
+              <dd class="app-field__value">{% for m in prognoze.skaiciavimas.modeliai %}{{ m.pavadinimas }} {% widthratio m.svoris 1 100 %}%{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+            </div>
+          {% endif %}
+        </dl>
+        {% if not prognoze.skaiciavimas %}
+          <p>{% include "partials/status_tag.html" with value="neapmoketa" text="Prognozei trūksta duomenų" %}</p>
+        {% endif %}
+      {% else %}
+        <p class="app-text-secondary">Laikmatis šios dalies poreikio dar neprognozavo.</p>
+      {% endif %}
+      <p class="app-hint">Prognozuoja Laikmatis automatiškai kas valandą. SVV – svertinis slankusis vidurkis, Holt – dvigubas eksponentinis glodinimas, TSB – protarpinio poreikio metodas; svoriai pagal atgalinio testo paklaidą (MAE).</p>
+    </div>
+  {% endif %}
 {% endblock %}

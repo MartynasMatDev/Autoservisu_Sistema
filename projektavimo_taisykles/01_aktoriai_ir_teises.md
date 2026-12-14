@@ -31,7 +31,7 @@ Django `/admin/` yra tik kūrėjų įrankis.
 | PA | Atsakingas | Posistemė | Aktorius diagramoje | Klientas | Vadybininkas | Meistras |
 |---|---|---|---|:-:|:-:|:-:|
 | Prisijungti | Kristupas | Vizitų ir IS naud. | IS naudotojas | ✅ | ✅ | ✅ |
-| Registruotis | Martynas | Vizitų ir IS naud. | Vizitų naudotojas¹ | ✅ | ✅ | ❌ |
+| Registruotis | Martynas | Vizitų ir IS naud. | Vizitų naudotojas¹ | ✅ | ❌ | ❌ |
 | Redaguoti paskyrą | Lukas | Vizitų ir IS naud. | Vizitų naudotojas | ✅ | ✅ | ❌ |
 | Šalinti paskyrą | Lukas | Vizitų ir IS naud. | Vizitų naudotojas | ✅ | ✅ | ❌ |
 | Sukurti vizitą | Lukas | Vizitų ir IS naud. | Vizitų naudotojas | ✅ | ✅ | ❌ |
@@ -58,10 +58,11 @@ Django `/admin/` yra tik kūrėjų įrankis.
 | Peržiūrėti užsakymą | Gustas | Darbuotojo | Darbuotojas | ❌ | ✅ | ✅ |
 | Redaguoti užsakymą | Gustas | Darbuotojo | Darbuotojas + El. pašto serveris | ❌ | ✅ | ✅ |
 
-¹ Registruojasi dar neprisijungęs asmuo; sekų diagramoje aktorius – IS naudotojas (`06_…` P1).
-² Sekų diagramoje tik Vadybininkas (P2) – kode leidžiama abiem, klientas mato tik savo sąskaitas.
+¹ Registruojasi dar neprisijungęs asmuo – sukuriama **tik Kliento** paskyra (komandos sprendimas, P1); vadybininkus ir
+meistrus kuria vadybininkas. PA diagramoje aktorius – Vizitų naudotojas, sekų diagramoje – IS naudotojas (`06_…` P1).
+² Klientas mato tik savo sąskaitas, vadybininkas – visas.
 ³ PA diagramoje Vadybininkas susietas su „Prognozuoti dalies poreikį“, bet sekų diagramoje jo nėra (P19) – kode
-vadybininkas tik mato rezultatus Dalių sąrašo lange; prognozavimą paleidžia Laikmatis.
+vadybininkas tik mato rezultatus (pranešimas Dalių sąrašo lange, detalės Dalies peržiūros lange); prognozavimą paleidžia Laikmatis.
 
 ## Ką mato kiekviena rolė (meniu)
 
@@ -79,8 +80,8 @@ vadybininkas tik mato rezultatus Dalių sąrašo lange; prognozavimą paleidžia
 
 ## Duomenų matomumas
 
-Iš esybių ryšių (Klientas *valdo* Automobilis, Vizitas): **Klientas mato tik savo** automobilius, vizitus,
-sąskaitas. Vadybininkas mato visus. Meistras – užsakymus ir dalis.
+Iš esybių ryšių (Klientas *įveda* Automobilis; Vizitas, Užsakymas ir Sąskaita susiję per automobilį): **Klientas mato tik
+savo** automobilius, vizitus, sąskaitas. Vadybininkas mato visus. Meistras – užsakymus ir dalis.
 
 ## Taisyklės kodui
 

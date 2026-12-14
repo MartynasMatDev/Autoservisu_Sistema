@@ -149,11 +149,6 @@ def prognozuoti_visas(siandien: dt.date | None = None) -> Santrauka:
     return santrauka
 
 
-def paskutinio_prognozavimo_data() -> dt.date | None:
-    paskutine = DaliesPrognoze.objects.order_by("-data").first()
-    return paskutine.data if paskutine else None
-
-
 def pranesimai_vadybininkui():
     """Dalys, kurių likutis mažesnis už prognozuojamą poreikį."""
     return Dalis.objects.filter(
@@ -171,21 +166,15 @@ class PrognozesEilute:
     skaiciavimas: PrognozesRezultatas | None
 
 
-def prognoziu_suvestine() -> list[PrognozesEilute]:
-    """Vadybininkas -> Dalių sąrašo langas -> Prognozavimo valdiklis.
+def dalies_prognoze(dalis: Dalis) -> PrognozesEilute | None:
+    """Vadybininkas -> Dalies peržiūros langas: paskutinė Laikmačio prognozė.
 
-    Paskutinės Laikmačio sukurtos prognozės. Skaičiavimo detalės atkuriamos iš
-    istorijos tos dienos, kai prognozė buvo sudaryta, todėl sutampa su išsaugotu
-    rezultatu.
+    Skaičiavimo detalės atkuriamos iš istorijos tos dienos, kai prognozė buvo
+    sudaryta, todėl sutampa su išsaugotu rezultatu.
     """
-    eilutes = []
-    for dalis in Dalis.objects.all():
-        prognoze = DaliesPrognoze.objects.filter(dalis=dalis).first()
-        if prognoze is None:
-            continue
-        savaites = savaitinis_sunaudojimas(dalis, prognoze.data)
-        skaiciavimas = (
-            None if prognoze.truksta_duomenu else apskaiciuoti_prognoze(savaites)
-        )
-        eilutes.append(PrognozesEilute(dalis, prognoze, savaites, skaiciavimas))
-    return eilutes
+    prognoze = DaliesPrognoze.objects.filter(dalis=dalis).first()
+    if prognoze is None:
+        return None
+    savaites = savaitinis_sunaudojimas(dalis, prognoze.data)
+    skaiciavimas = None if prognoze.truksta_duomenu else apskaiciuoti_prognoze(savaites)
+    return PrognozesEilute(dalis, prognoze, savaites, skaiciavimas)

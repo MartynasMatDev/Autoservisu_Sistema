@@ -1,7 +1,7 @@
 # 04. Langai ir navigacija
 
-Šaltiniai: modelio „Naudotojo sąsajos navigavimo planas“ (paketas „6 …“) ir analizės klasių diagramos
-(paketas „5 Analizės klasių diagramos“). Navigavimo plane langai sujungti ryšiais – programuojant tai reiškia,
+Šaltiniai: modelio (`Autoservisų sistema_Patikrinimui.mdzip`, 2026-12-13) „Naudotojo sąsajos navigavimo planas“
+(paketas „6 …“) ir analizės klasių diagramos (paketas „5 Analizės klasių diagramos“). Navigavimo plane langai sujungti ryšiais – programuojant tai reiškia,
 kad iš vieno lango į kitą turi būti nuoroda / mygtukas / nukreipimas.
 
 **Taisyklė:** naujų puslapių nekurti, jei lango nėra šioje lentelėje.
@@ -30,16 +30,16 @@ kad iš vieno lango į kitą turi būti nuoroda / mygtukas / nukreipimas.
 | Užsakymų sąrašo langas | `orders:order_list` | Gustas / Kristupas | Peržiūrėti užsakymą, Sukurti užsakymą, Priskirti meistrą |
 | Užsakymo peržiūros langas | `orders:order_detail` | Gustas | Peržiūrėti / Redaguoti užsakymą, Priskirti meistrą |
 | Užsakymo kūrimo langas | `orders:order_create` | Kristupas | Sukurti užsakymą |
-| Užsakymų redagavimo langas | `orders:order_edit` | Gustas | Redaguoti užsakymą |
+| Užsakymo redagavimo langas | `orders:order_edit` | Gustas | Redaguoti užsakymą |
 | Laisvų meistrų sąrašo langas | `orders:assign_master` | Kristupas | Priskirti meistrą |
-| Dalių sąrašo langas | `inventory:part_list` | Martynas / Viltė | Peržiūrėti dalies likutį (paieška), Įvesti dalį, Prognozuoti (rezultatai) |
-| Dalies peržiūros langas | `inventory:part_detail` | Martynas | Peržiūrėti dalies likutį, Įvesti dalį, Redaguoti likutį |
+| Dalių sąrašo langas | `inventory:part_list` | Martynas / Viltė | Peržiūrėti dalies likutį (paieška), Įvesti dalį, Prognozuoti (pranešimas vadybininkui) |
+| Dalies peržiūros langas | `inventory:part_detail` | Martynas | Peržiūrėti dalies likutį, Įvesti dalį, Redaguoti likutį, Prognozuoti (dalies prognozė vadybininkui) |
 | Dalies įvedimo langas | `inventory:part_create` | Viltė | Įvesti dalį |
 | Dalies redagavimo langas | `inventory:part_edit` | Viltė | Redaguoti dalies likutį |
-| Paslaugų sąrašo langas | `services:service_list` | Gustas | Paslaugų PA |
+| Paslaugos sąrašo langas | `services:service_list` | Gustas | Paslaugų PA |
 | Paslaugos peržiūros langas | `services:service_detail` | Gustas | Paslaugų PA |
-| Paslaugų kūrimo langas („Paslagų…“) | `services:service_create` | Gustas | Sukurti paslaugą |
-| Paslaugų redagavimo langas | `services:service_edit` | Gustas | Redaguoti paslaugą |
+| Paslaugos kūrimo langas | `services:service_create` | Gustas | Sukurti paslaugą |
+| Paslaugos redagavimo langas | `services:service_edit` | Gustas | Redaguoti paslaugą |
 | Sąskaitų sąrašo langas | `billing:invoice_list` | Martynas | Sąskaitų PA |
 | Sąskaitos peržiūros langas | `billing:invoice_detail` | Martynas | Sąskaitų PA, Apmokėti |
 | Sąskaitos kūrimo langas | `billing:invoice_create` | Martynas | Sukurti sąskaitą |
@@ -47,7 +47,7 @@ kad iš vieno lango į kitą turi būti nuoroda / mygtukas / nukreipimas.
 | Sąskaitos apmokėjimo langas | `billing:invoice_pay` | Lukas | Apmokėti sąskaitą |
 
 **Ne-UI sąsajos** (boundary klasės analizės diagramose): VIN išorinės sistemos sąsaja (Sukurti automobilį),
-Stripe sąsaja (Redaguoti sąskaitą; trūksta „Apmokėti sąskaitą“ – P31), El. pašto sąsaja (Redaguoti užsakymą),
+Stripe sąsaja (Redaguoti sąskaitą, Apmokėti sąskaitą), El. pašto sąsaja (Redaguoti užsakymą),
 Laikmačio sąsaja (Prognozuoti dalies poreikį).
 
 ## Navigavimo plano ryšiai (iš modelio)
@@ -63,17 +63,22 @@ Laikmačio sąsaja (Prognozuoti dalies poreikį).
 - **Darbuotojai:** Darbuotojų sąrašo — Darbuotojo kūrimo; Darbuotojų sąrašo — Darbuotojo peržiūros;
   Darbuotojo kūrimo — Darbuotojo peržiūros; Darbuotojo peržiūros — Darbuotojo redagavimo.
 - **Užsakymai:** Užsakymų sąrašo — Užsakymo kūrimo; Užsakymų sąrašo — Užsakymo peržiūros; Užsakymo kūrimo — Užsakymo peržiūros;
-  Užsakymo peržiūros — Užsakymų redagavimo; Užsakymo peržiūros — Laisvų meistrų sąrašo.
+  Užsakymo peržiūros — Užsakymo redagavimo; Užsakymo peržiūros — Laisvų meistrų sąrašo.
 - **Dalys:** Dalių sąrašo — Dalies įvedimo; Dalių sąrašo — Dalies peržiūros; Dalių sąrašo — Dalies redagavimo;
   Dalies įvedimo — Dalies peržiūros; Dalies peržiūros — Dalies redagavimo.
-- **Paslaugos:** Paslaugų sąrašo — Paslaugų kūrimo; Paslaugų sąrašo — Paslaugos peržiūros; Paslaugų sąrašo — Paslaugų redagavimo;
-  Paslaugų redagavimo — Paslaugos peržiūros.
+- **Paslaugos:** Paslaugos sąrašo — Paslaugos kūrimo; Paslaugos sąrašo — Paslaugos peržiūros; Paslaugos sąrašo — Paslaugos
+  redagavimo; Paslaugos redagavimo — Paslaugos peržiūros.
 - **Sąskaitos:** Sąskaitų sąrašo — Sąskaitos kūrimo; Sąskaitų sąrašo — Sąskaitos peržiūros; Sąskaitos kūrimo — Sąskaitos peržiūros;
-  Sąskaitos peržiūros — Sąskaitos redagavimo; Sąskaitos peržiūros — Sąskaitos apmokėjimo.
+  Sąskaitos peržiūros — Sąskaitos redagavimo; Sąskaitos peržiūros — Sąskaitos apmokėjimo;
+  Užsakymo peržiūros — Sąskaitos kūrimo (pridėta 2026-12-14, P32).
 
-**Perėjimai, kurių plane nėra, bet reikia PA eigai** (P45) – leidžiami, pažymėti komentaru šablone:
-Vizito peržiūros langas → Užsakymo kūrimo langas (užsakymas iš vizito, P4),
-Automobilio peržiūros langas → Vizito sukūrimo langas, Užsakymo peržiūros langas → Sąskaitos kūrimo langas (P32).
+**Perėjimų, kurių plane nėra, kode nedaryti** (P45; sprendimas 2026-12-14): išimti mygtukai ir nuorodos Automobilio
+peržiūros → Vizito sukūrimo, Vizito peržiūros → Užsakymo kūrimo / Automobilio peržiūros, Užsakymo peržiūros → Sąskaitos
+peržiūros / Vizito peržiūros. Vizitas, užsakymas ir sąskaita kuriami iš savo sąrašo lango (automobilis / vizitas /
+užsakymas pasirenkamas formoje).
+
+**Kode yra, bet projekte nėra** (`PROTOTIPO_…` N11, `06_…` P70): `orders:order_add_part` (dalies pridėjimas iš užsakymo
+peržiūros lango) ir `orders:part_search` (JSON dalių paieška).
 
 ## Analizės klasės: valdikliai
 
@@ -84,11 +89,11 @@ Automobilio peržiūros langas → Vizito sukūrimo langas, Užsakymo peržiūro
 | Naudotojų valdiklis | Lukas | Redaguoti / Šalinti paskyrą | Naudotojas |
 | Vizitų valdiklis | Lukas | Vizitų PA | Vizitas |
 | Automobilių valdiklis | Viltė | Automobilių PA | Automobilis (+ VIN sąsaja) |
-| Sąskaitos valdiklis | Martynas, Lukas | Sąskaitų PA, Apmokėti | Sąskaita, Mokėjimas (+ Stripe sąsaja) |
+| Sąskaitos valdiklis | Martynas, Lukas | Sąskaitų PA, Apmokėti | Sąskaita, Mokėjimas (+ Stripe sąsaja); kūrimui – ir Užsakymas (P32) |
 | Prognozavimo valdiklis | Martynas | Prognozuoti | Dalis, Užsakymas, Dalies prognozė (+ Laikmačio sąsaja) |
-| Užsakymų valdiklis | Kristupas, Gustas | Užsakymų PA, Priskirti meistrą | Užsakymas, Automobilis, Paslauga, Dalis, Meistras (+ El. pašto sąsaja) |
-| Darbuotojų valdiklis | Kristupas | Darbuotojų PA | Naudotojas, Meistras |
-| Paslaugų valdiklis | Gustas | Paslaugų PA | Paslauga |
+| Užsakymų valdiklis | Kristupas, Gustas | Užsakymų PA, Priskirti meistrą | Užsakymas, Vizitas, Automobilis, Paslauga, Dalis, Meistras (+ El. pašto sąsaja) |
+| Darbuotojų valdiklis | Kristupas | Darbuotojų PA | Naudotojas, Vadybininkas, Meistras |
+| Paslaugos valdiklis | Gustas | Paslaugų PA | Paslauga |
 | Dalių valdiklis | Viltė, Martynas | Dalių PA | Dalis |
 
 Django atitikmuo: valdiklis = programėlės `views.py` + sudėtingesnė logika atskirame modulyje

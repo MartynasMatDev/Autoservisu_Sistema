@@ -4,11 +4,9 @@ Funkcija „El. laiškų siuntimas kliento informavimui“ (Viltė Gluoksnytė):
 užsakymo duomenis sudaromas „Pranešimo laiškas“ ir siunčiamas El. pašto
 serveriui (SMTP – ``MAILERS`` nustatymuose; dev – laiškas išvedamas konsolėje).
 
-Atskiro PA nėra – laišką siunčia PA „Redaguoti užsakymą“ (Gustas Šadbaras)
-**po sėkmingo išsaugojimo** (``06_projekto_priestaravimai`` P21, P25, P39):
-
-    form.save()
-    notifications.informuoti_klienta(uzsakymas)
+Atskiro PA nėra – laišką automatiškai siunčia PA „Redaguoti užsakymą“ (Gustas
+Šadbaras) **po sėkmingo išsaugojimo, kai būsena pakeista į „atliktas“**
+(``orders.views.order_edit``; ``06_projekto_priestaravimai`` P21, P25, P39).
 
 Laiškas siunčiamas automobilio savininkui, jei jis turi el. paštą ir sutinka
 gauti pranešimus (``Klientas.sutinka_gauti_pranesimus``).

@@ -47,10 +47,12 @@ class DaliesLikucioPerziuraTests(TestCase):
         self.assertContains(response, self.dalis.pavadinimas)
         self.assertContains(response, f"{self.dalis.likutis} <span")
 
-    def test_meistras_nemato_prognoziu_suvestines(self):
+    def test_meistras_nemato_prognozes(self):
         self.login("meistras")
-        response = self.client.get(reverse("inventory:part_list"))
-        self.assertNotContains(response, "Dalių poreikio prognozės")
+        response = self.client.get(
+            reverse("inventory:part_detail", args=[self.dalis.pk])
+        )
+        self.assertNotContains(response, "Poreikio prognozė")
 
     def test_nerasta(self):
         self.login("meistras")
@@ -203,15 +205,17 @@ class PrognozavimasTests(TestCase):
 
     # --- langai -----------------------------------------------------------------
 
-    def test_vadybininkas_mato_rezultatus_daliu_sarase(self):
+    def test_vadybininkas_mato_rezultatus(self):
         dalis = self.dalis(likutis=1)
         self.naudoti(dalis, {w: 1 for w in range(1, 13)})
         call_command("prognozuoti_dalis", stdout=StringIO())
         self.client.login(username="vad", password="pass")
         response = self.client.get(reverse("inventory:part_list"))
         self.assertContains(response, "Likutis mažesnis už prognozuojamą poreikį")
-        self.assertContains(response, "Dalių poreikio prognozės")
-        eilute = response.context["prognozes"][0]
+        self.assertNotContains(response, "Poreikio prognozė")
+        response = self.client.get(reverse("inventory:part_detail", args=[dalis.pk]))
+        self.assertContains(response, "Poreikio prognozė")
+        eilute = response.context["prognoze"]
         self.assertEqual(eilute.prognoze.kiekis, eilute.skaiciavimas.kiekis)
 
     def test_prognozavimo_neina_paleisti_is_naudotojo_sasajos(self):

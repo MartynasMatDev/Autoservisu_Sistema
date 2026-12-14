@@ -37,13 +37,9 @@ def part_list(request):
 
     context = {"parts": Dalis.objects.all(), "kodas": kodas}
     if get_role(request.user) == Role.VADYBININKAS:
-        # Dalies poreikio prognozavimo rezultatai (prognozuoja Laikmatis kas
-        # savaitę): pranešimai vadybininkui ir prognozių suvestinė
+        # Prognozavimo rezultatas (Laikmatis kas valandą): pranešimas vadybininkui.
+        # Prognozės detalės – dalies peržiūros lange.
         context["pranesimai"] = prognozavimas.pranesimai_vadybininkui()
-        context["prognozes"] = prognozavimas.prognoziu_suvestine()
-        context["paskutinis_prognozavimas"] = (
-            prognozavimas.paskutinio_prognozavimo_data()
-        )
     return render(request, "inventory/part_list.html", context)
 
 
@@ -51,7 +47,10 @@ def part_list(request):
 def part_detail(request, pk):
     """Dalies peržiūros langas: informacija apie dalį ir jos likutį."""
     part = get_object_or_404(Dalis, pk=pk)
-    return render(request, "inventory/part_detail.html", {"part": part})
+    context = {"part": part}
+    if get_role(request.user) == Role.VADYBININKAS:
+        context["prognoze"] = prognozavimas.dalies_prognoze(part)
+    return render(request, "inventory/part_detail.html", context)
 
 
 # --- Dalies įvedimas / likučio redagavimas (Viltė Gluoksnytė) ---------------

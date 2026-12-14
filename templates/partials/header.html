@@ -20,7 +20,7 @@
           <span class="app-user__avatar" aria-hidden="true">{{ user.first_name|first|default:user.username|first }}{{ user.last_name|first }}</span>
           <span class="app-user__text">
             <span class="app-user__name">{{ user.get_full_name|default:user.username }}</span>
-            <span class="app-user__role">{{ role.label|default:"Administratorius" }}</span>
+            {% if role %}<span class="app-user__role">{{ role.label }}</span>{% endif %}
           </span>
           <span class="sr-only">Mano paskyra</span>
         </a>
